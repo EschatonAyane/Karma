@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e293b"/>
+      <stop offset="1" stop-color="#475569"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="355" y="150" width="90" height="120" rx="22" fill="#334155" stroke="#cbd5e1" stroke-width="3"/><circle cx="400" cy="210" r="38" fill="#cbd5e1" opacity=".25"/><rect x="330" y="188" width="40" height="12" rx="4" fill="#475569"/><rect x="430" y="188" width="40" height="12" rx="4" fill="#475569"/>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">MOBILE ECOSYSTEM</text>
+</svg>

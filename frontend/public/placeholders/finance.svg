@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="fin-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#14532d"/>
+    </linearGradient>
+    <linearGradient id="fin-line" x1="180" y1="320" x2="620" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34d399"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#fin-bg)"/>
+  <g opacity="0.15" stroke="#64748b" stroke-width="1">
+    <line x1="120" y1="80" x2="120" y2="360"/><line x1="220" y1="80" x2="220" y2="360"/>
+    <line x1="320" y1="80" x2="320" y2="360"/><line x1="420" y1="80" x2="420" y2="360"/>
+    <line x1="520" y1="80" x2="520" y2="360"/><line x1="620" y1="80" x2="620" y2="360"/>
+    <line x1="120" y1="360" x2="680" y2="360"/><line x1="120" y1="280" x2="680" y2="280"/>
+    <line x1="120" y1="200" x2="680" y2="200"/><line x1="120" y1="120" x2="680" y2="120"/>
+  </g>
+  <path d="M180 300 L260 250 L340 270 L420 200 L500 220 L580 140 L620 160" stroke="url(#fin-line)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <g fill="#34d399">
+    <circle cx="260" cy="250" r="8"/><circle cx="420" cy="200" r="8"/><circle cx="580" cy="140" r="8"/>
+  </g>
+  <g fill="#fbbf24" opacity="0.9">
+    <rect x="245" y="285" width="18" height="75" rx="2"/>
+    <rect x="275" y="255" width="18" height="105" rx="2"/>
+    <rect x="305" y="270" width="18" height="90" rx="2"/>
+    <rect x="335" y="230" width="18" height="130" rx="2"/>
+    <rect x="365" y="250" width="18" height="110" rx="2"/>
+    <rect x="395" y="210" width="18" height="150" rx="2"/>
+    <rect x="425" y="240" width="18" height="120" rx="2"/>
+    <rect x="455" y="190" width="18" height="170" rx="2"/>
+    <rect x="485" y="220" width="18" height="140" rx="2"/>
+    <rect x="515" y="170" width="18" height="190" rx="2"/>
+  </g>
+  <text x="400" y="410" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="0.2em">FINANCE &amp; MARKETS</text>
+</svg>

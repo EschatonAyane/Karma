@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#166534"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g stroke="#86efac" stroke-width="3" fill="#1e293b"><rect x="300" y="110" width="200" height="220" rx="8"/><line x1="320" y1="150" x2="480" y2="150"/><line x1="320" y1="190" x2="480" y2="190"/><line x1="320" y1="230" x2="480" y2="230"/><line x1="320" y1="270" x2="480" y2="270"/></g>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">DATACENTER AI</text>
+</svg>

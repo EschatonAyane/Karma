@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1f2937"/>
+      <stop offset="1" stop-color="#374151"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="260" y="200" width="280" height="18" rx="4" fill="#475569"/><path d="M290 200L310 120h180l20 80z" fill="#334155" stroke="#e2e8f0" stroke-width="3"/><rect x="320" y="135" width="160" height="55" rx="4" fill="#e2e8f0" opacity=".3"/>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">SMART DEVICES</text>
+</svg>

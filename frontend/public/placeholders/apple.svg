@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="phone-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111827"/>
+      <stop offset="1" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="phone-body" x1="340" y1="70" x2="460" y2="380" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#334155"/>
+      <stop offset="1" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="phone-screen" x1="360" y1="100" x2="440" y2="350" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0ea5e9"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#phone-bg)"/>
+  <ellipse cx="400" cy="225" rx="200" ry="120" fill="#3b82f6" opacity="0.08"/>
+  <rect x="335" y="65" width="130" height="320" rx="24" fill="url(#phone-body)" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="352" y="95" width="96" height="260" rx="8" fill="url(#phone-screen)"/>
+  <rect x="385" y="78" width="30" height="6" rx="3" fill="#1e293b"/>
+  <circle cx="400" cy="370" r="10" stroke="#cbd5e1" stroke-width="2" fill="none"/>
+  <g opacity="0.35">
+    <rect x="370" y="130" width="60" height="8" rx="4" fill="#e0f2fe"/>
+    <rect x="370" y="155" width="45" height="6" rx="3" fill="#e0f2fe"/>
+    <rect x="370" y="175" width="55" height="6" rx="3" fill="#e0f2fe"/>
+    <rect x="370" y="210" width="60" height="40" rx="6" fill="#e0f2fe"/>
+  </g>
+  <text x="400" y="410" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="0.2em">TECH &amp; MOBILE</text>
+</svg>

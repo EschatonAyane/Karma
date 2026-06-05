@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#14532d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g fill="#4ade80" opacity=".7"><rect x="280" y="160" width="50" height="50" rx="6"/><rect x="350" y="160" width="50" height="50" rx="6"/><rect x="420" y="160" width="50" height="50" rx="6"/><rect x="315" y="230" width="50" height="50" rx="6"/><rect x="385" y="230" width="50" height="50" rx="6"/></g>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">AI ACCELERATORS</text>
+</svg>

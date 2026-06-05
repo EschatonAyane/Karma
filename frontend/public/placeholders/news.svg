@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="news-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="1" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="news-paper" x1="250" y1="90" x2="550" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#334155"/>
+      <stop offset="1" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="news-accent" x1="290" y1="120" x2="510" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#news-bg)"/>
+  <rect x="255" y="85" width="290" height="280" rx="10" fill="url(#news-paper)" stroke="#64748b" stroke-width="2"/>
+  <rect x="275" y="105" width="250" height="55" rx="6" fill="url(#news-accent)" opacity="0.85"/>
+  <rect x="275" y="175" width="180" height="10" rx="5" fill="#94a3b8" opacity="0.7"/>
+  <rect x="275" y="200" width="220" height="8" rx="4" fill="#64748b" opacity="0.6"/>
+  <rect x="275" y="220" width="200" height="8" rx="4" fill="#64748b" opacity="0.6"/>
+  <rect x="275" y="240" width="210" height="8" rx="4" fill="#64748b" opacity="0.6"/>
+  <rect x="275" y="270" width="110" height="70" rx="6" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  <rect x="400" y="270" width="125" height="8" rx="4" fill="#64748b" opacity="0.55"/>
+  <rect x="400" y="290" width="105" height="8" rx="4" fill="#64748b" opacity="0.55"/>
+  <rect x="400" y="310" width="115" height="8" rx="4" fill="#64748b" opacity="0.55"/>
+  <circle cx="330" cy="305" r="18" fill="#38bdf8" opacity="0.35"/>
+  <text x="400" y="410" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="0.22em">BREAKING NEWS</text>
+</svg>

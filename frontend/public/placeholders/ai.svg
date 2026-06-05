@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="ai-bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f172a"/>
+      <stop offset="0.5" stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#0c4a6e"/>
+    </linearGradient>
+    <linearGradient id="ai-glow" x1="400" y1="80" x2="400" y2="370" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22d3ee" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#a855f7" stop-opacity="0.05"/>
+    </linearGradient>
+    <radialGradient id="ai-node" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 225) rotate(90) scale(120)">
+      <stop stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#ai-bg)"/>
+  <ellipse cx="400" cy="225" rx="280" ry="160" fill="url(#ai-glow)"/>
+  <circle cx="400" cy="225" r="90" fill="url(#ai-node)" opacity="0.6"/>
+  <circle cx="400" cy="225" r="28" fill="#22d3ee" opacity="0.9"/>
+  <circle cx="400" cy="225" r="14" fill="#e0f2fe"/>
+  <g stroke="#67e8f9" stroke-width="2" opacity="0.7">
+    <line x1="400" y1="225" x2="250" y2="140"/>
+    <line x1="400" y1="225" x2="550" y2="140"/>
+    <line x1="400" y1="225" x2="220" y2="280"/>
+    <line x1="400" y1="225" x2="580" y2="280"/>
+    <line x1="400" y1="225" x2="400" y2="90"/>
+    <line x1="400" y1="225" x2="400" y2="360"/>
+  </g>
+  <g fill="#a5f3fc">
+    <circle cx="250" cy="140" r="16" opacity="0.85"/>
+    <circle cx="550" cy="140" r="16" opacity="0.85"/>
+    <circle cx="220" cy="280" r="14" opacity="0.75"/>
+    <circle cx="580" cy="280" r="14" opacity="0.75"/>
+    <circle cx="400" cy="90" r="12" opacity="0.8"/>
+    <circle cx="400" cy="360" r="12" opacity="0.8"/>
+  </g>
+  <text x="400" y="410" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="18" font-weight="600" letter-spacing="0.2em">ARTIFICIAL INTELLIGENCE</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14532d"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <g fill="#4ade80" opacity=".8"><circle cx="340" cy="230" r="42"/><circle cx="410" cy="200" r="48"/><circle cx="470" cy="240" r="38"/></g><g stroke="#0f172a" stroke-width="3" fill="none"><circle cx="340" cy="230" r="42"/><circle cx="410" cy="200" r="48"/><circle cx="470" cy="240" r="38"/></g>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">INVESTING</text>
+</svg>

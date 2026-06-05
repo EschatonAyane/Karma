@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0a0f0a"/>
+      <stop offset="1" stop-color="#14532d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <rect x="310" y="130" width="180" height="160" rx="14" fill="#1e293b" stroke="#76ff03" stroke-width="4"/><rect x="335" y="155" width="130" height="110" rx="8" fill="#0f172a" stroke="#76ff03" stroke-width="2" opacity=".6"/><g fill="#76ff03"><rect x="270" y="160" width="28" height="10" rx="2"/><rect x="270" y="190" width="28" height="10" rx="2"/><rect x="270" y="220" width="28" height="10" rx="2"/><rect x="502" y="160" width="28" height="10" rx="2"/><rect x="502" y="190" width="28" height="10" rx="2"/><rect x="502" y="220" width="28" height="10" rx="2"/></g>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">GPU COMPUTING</text>
+</svg>

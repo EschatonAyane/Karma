@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1e1b4b"/>
+      <stop offset="1" stop-color="#312e81"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <circle cx="400" cy="220" r="55" fill="#a78bfa" opacity=".2" stroke="#a78bfa" stroke-width="3"/><path d="M400 175v90M355 220h90" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><path d="M250 220c0-80 70-130 150-130s150 50 150 130" stroke="#a78bfa" stroke-width="3" fill="none" opacity=".5"/>
+  <text x="400" y="400" text-anchor="middle" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="17" font-weight="600" letter-spacing="0.18em">HEADLINES</text>
+</svg>
