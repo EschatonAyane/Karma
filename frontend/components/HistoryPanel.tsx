@@ -1,6 +1,7 @@
 "use client";
 
 import type { HistoryItem } from "@/lib/api";
+import { formatDateTime } from "@/lib/format-datetime";
 
 type Props = {
   items: HistoryItem[];
@@ -11,26 +12,28 @@ type Props = {
 export function HistoryPanel({ items, onSelect, activeId }: Props) {
   if (!items.length) {
     return (
-      <p className="text-sm text-[rgb(var(--muted))]">No search history yet.</p>
+      <p className="sidebar-glass rounded-soft border border-dashed border-border-subtle/60 bg-surface-glass/45 px-4 py-6 text-center text-sm text-muted">
+        No search history yet.
+      </p>
     );
   }
   return (
-    <ul className="max-h-80 space-y-2 overflow-y-auto">
+    <ul className="max-h-80 space-y-2.5 overflow-y-auto pr-1">
       {items.map((item) => (
         <li key={item.id}>
           <button
             type="button"
             onClick={() => onSelect(item.id, item.keyword)}
-            className={`w-full rounded-lg border px-3 py-2 text-left text-sm transition ${
+            className={`sidebar-glass w-full rounded-soft border px-4 py-3 text-left text-sm transition-all duration-300 ease-out ${
               activeId === item.id
-                ? "border-accent bg-accent/10"
-                : "border-slate-200 dark:border-slate-700 hover:border-accent/50"
+                ? "border-accent/40 bg-accent-muted/50 shadow-glow"
+                : "border-border-subtle/60 bg-surface-glass/20 hover:border-accent/30 hover:bg-accent-muted/30 hover:shadow-soft"
             }`}
           >
-            <span className="font-medium">{item.keyword}</span>
-            <span className="mt-1 block text-xs text-[rgb(var(--muted))]">
+            <span className="font-semibold text-foreground">{item.keyword}</span>
+            <span className="mt-1 block text-xs font-medium text-muted">
               {item.article_count} articles ·{" "}
-              {new Date(item.searched_at).toLocaleString()}
+              {formatDateTime(item.searched_at)}
             </span>
           </button>
         </li>

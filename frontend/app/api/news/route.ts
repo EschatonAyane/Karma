@@ -1,6 +1,13 @@
-import { XMLParser } from "fast-xml-parser";
 import { NextRequest, NextResponse } from "next/server";
+import { fetchArticlesFromSources } from "@/lib/news-sources/fetch-articles";
+import type { ArticleWithImage } from "@/lib/og-metadata";
 import { enrichArticlesWithOgMetadata } from "@/lib/og-metadata";
+import { serializeError } from "@/lib/serialize-error";
+import {
+  getSearchCache,
+  getStaleSearchCache,
+  setSearchCache,
+} from "@/lib/search-cache";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -13,112 +20,50 @@ export type NewsArticle = {
   image: string | null;
 };
 
-const GOOGLE_NEWS_RSS = "https://news.google.com/rss/search";
-const FETCH_TIMEOUT_MS = 20_000;
+type NewsApiPayload = {
+  query: string;
+  articles: NewsArticle[];
+  warnings: string[];
+  partial: boolean;
+};
 
-const xmlParser = new XMLParser({
-  ignoreAttributes: false,
-  attributeNamePrefix: "@_",
-});
+async function buildNewsPayload(query: string): Promise<NewsApiPayload> {
+  const { articles, warnings, partial } = await fetchArticlesFromSources(query);
 
-function asArray<T>(value: T | T[] | undefined): T[] {
-  if (!value) return [];
-  return Array.isArray(value) ? value : [value];
-}
+  const baseArticles: ArticleWithImage[] = articles.map((article) => ({
+    title: article.title,
+    link: article.link,
+    source: article.source,
+    publishedAt: article.publishedAt,
+    image: article.image ?? null,
+  }));
 
-function textValue(value: unknown): string {
-  if (typeof value === "string") return value.trim();
-  if (value && typeof value === "object" && "#text" in value) {
-    return String((value as { "#text": unknown })["#text"]).trim();
-  }
-  return "";
-}
-
-function extractRssImage(item: Record<string, unknown>): string | null {
-  const mediaContent = item["media:content"];
-  if (mediaContent && typeof mediaContent === "object") {
-    const url = (mediaContent as { "@_url"?: string })["@_url"];
-    if (url?.trim()) return url.trim();
-  }
-
-  const mediaThumbnail = item["media:thumbnail"];
-  if (mediaThumbnail && typeof mediaThumbnail === "object") {
-    const url = (mediaThumbnail as { "@_url"?: string })["@_url"];
-    if (url?.trim()) return url.trim();
+  let enriched = baseArticles;
+  try {
+    enriched = await enrichArticlesWithOgMetadata(baseArticles, {
+      limit: 8,
+      concurrency: 3,
+    });
+  } catch (error) {
+    console.warn("[api/news] OG enrichment error", {
+      query,
+      articleCount: baseArticles.length,
+      ...serializeError(error),
+    });
   }
 
-  const enclosure = item.enclosure;
-  if (enclosure && typeof enclosure === "object") {
-    const enc = enclosure as { "@_url"?: string; "@_type"?: string };
-    if (
-      enc["@_url"] &&
-      (!enc["@_type"] || enc["@_type"].startsWith("image"))
-    ) {
-      return enc["@_url"].trim();
-    }
-  }
-
-  const description = textValue(item.description);
-  const imgMatch = description.match(/<img[^>]+src=["']([^"']+)["']/i);
-  return imgMatch?.[1]?.trim() ?? null;
-}
-
-function extractSource(item: Record<string, unknown>, title: string): string {
-  const source = textValue(item.source);
-  if (source) return source;
-
-  const dashIndex = title.lastIndexOf(" - ");
-  if (dashIndex > 0) {
-    return title.slice(dashIndex + 3).trim();
-  }
-
-  return "Unknown";
-}
-
-function cleanTitle(title: string, source: string): string {
-  const suffix = ` - ${source}`;
-  if (source !== "Unknown" && title.endsWith(suffix)) {
-    return title.slice(0, -suffix.length).trim();
-  }
-  return title;
-}
-
-function toIsoDate(pubDate: string): string {
-  if (!pubDate) return "";
-  const parsed = new Date(pubDate);
-  return Number.isNaN(parsed.getTime()) ? pubDate : parsed.toISOString();
-}
-
-function parseArticles(xml: string): NewsArticle[] {
-  const parsed = xmlParser.parse(xml) as {
-    rss?: { channel?: { item?: unknown } };
+  return {
+    query,
+    articles: enriched.map((article) => ({
+      title: article.title,
+      link: article.link,
+      source: article.source,
+      publishedAt: article.publishedAt,
+      image: article.image ?? null,
+    })),
+    warnings,
+    partial,
   };
-
-  const items = asArray<Record<string, unknown>>(
-    parsed?.rss?.channel?.item as
-      | Record<string, unknown>
-      | Record<string, unknown>[]
-      | undefined,
-  );
-
-  return items
-    .map((item) => {
-      const rawTitle = textValue(item.title);
-      const link = textValue(item.link);
-      if (!rawTitle || !link) return null;
-
-      const source = extractSource(item, rawTitle);
-      const title = cleanTitle(rawTitle, source);
-
-      return {
-        title,
-        link,
-        source,
-        publishedAt: toIsoDate(textValue(item.pubDate)),
-        image: extractRssImage(item),
-      };
-    })
-    .filter((article): article is NewsArticle => article !== null);
 }
 
 export async function GET(request: NextRequest) {
@@ -127,90 +72,59 @@ export async function GET(request: NextRequest) {
   if (!query) {
     return NextResponse.json(
       { error: "Missing required query parameter: q" },
-      { status: 400 }
+      { status: 400 },
     );
   }
 
-  const rssUrl = new URL(GOOGLE_NEWS_RSS);
-  rssUrl.searchParams.set("q", query);
-  rssUrl.searchParams.set("hl", "en-US");
-  rssUrl.searchParams.set("gl", "US");
-  rssUrl.searchParams.set("ceid", "US:en");
+  const cached = getSearchCache<NewsApiPayload>(query);
+  if (cached && cached.payload.articles.length > 0) {
+    return NextResponse.json({
+      ...cached.payload,
+      cached: true,
+      cacheAgeMs: cached.ageMs,
+    });
+  }
 
   try {
-    const response = await fetch(rssUrl.toString(), {
-      headers: {
-        Accept: "application/rss+xml, application/xml, text/xml, */*",
-        "User-Agent":
-          "Mozilla/5.0 (compatible; NewsPulse/1.0; +https://news.google.com)",
-      },
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      cache: "no-store",
-      next: { revalidate: 0 },
+    const payload = await buildNewsPayload(query);
+    if (payload.articles.length > 0) {
+      setSearchCache(query, payload);
+    }
+
+    return NextResponse.json({
+      ...payload,
+      cached: false,
     });
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: `Google News RSS request failed (${response.status})` },
-        { status: 502 }
-      );
-    }
-
-    const xml = await response.text();
-    const parsed = parseArticles(xml).map((article) => ({
-      ...article,
-      image: article.image ?? null,
-    }));
-
-    let articles = parsed;
-    let enrichmentError: string | null = null;
-    try {
-      articles = await enrichArticlesWithOgMetadata(parsed);
-    } catch (error) {
-      enrichmentError =
-        error instanceof Error ? error.message : "enrichment failed";
-      // Image enrichment is best-effort; return RSS articles with null images.
-    }
-
-    const responseArticles = articles.map((article) => ({
-      ...article,
-      image: article.image ?? null,
-    }));
-
-    const sample =
-      responseArticles.find((article) => article.image) ?? responseArticles[0];
-    const withImageKey = responseArticles.filter(
-      (article) => "image" in article
-    ).length;
-    const withNonNullImage = responseArticles.filter(
-      (article) => article.image
-    ).length;
-
-    console.log("[api/news] image pipeline summary:", {
+  } catch (error) {
+    console.warn("[api/news] unexpected pipeline error", {
       query,
-      parsedCount: parsed.length,
-      responseCount: responseArticles.length,
-      withImageKey,
-      withNonNullImage,
-      enrichmentError,
-      sample: sample
-        ? {
-            title: sample.title,
-            link: sample.link,
-            image: sample.image,
-            hasImageKey: "image" in sample,
-            inJson: JSON.stringify(sample).includes('"image"'),
-          }
-        : null,
+      ...serializeError(error),
     });
+
+    const stale = getStaleSearchCache<NewsApiPayload>(query);
+    if (stale) {
+      console.warn("[api/news] serving stale cache after pipeline failure:", {
+        query,
+        cacheAgeMs: stale.ageMs,
+        ...serializeError(error),
+      });
+      return NextResponse.json({
+        ...stale.payload,
+        cached: true,
+        cacheAgeMs: stale.ageMs,
+        stale: true,
+      });
+    }
+
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch news articles";
 
     return NextResponse.json({
       query,
-      articles: responseArticles,
+      articles: [],
+      warnings: [message],
+      partial: false,
+      cached: false,
     });
-  } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Failed to fetch Google News RSS";
-    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

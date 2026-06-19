@@ -1,45 +1,44 @@
 import {
+  getClientSearchCache,
+  setClientSearchCache,
+} from "./client-search-cache";
+import { fetchWithRetry } from "./fetch-with-retry";
+import {
+  formatFriendlyError,
+  isAbortError,
+  isTimeoutError,
+} from "./friendly-error";
+import {
   getLocalHistory,
   localTrends,
   saveLocalSearch,
 } from "./local-history";
+import type {
+  Article,
+  HistoryItem,
+  SearchOptions,
+  SearchResult,
+  TrendPoint,
+} from "./types";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000";
+export type {
+  Article,
+  HistoryItem,
+  SearchOptions,
+  SearchResult,
+  TrendPoint,
+} from "./types";
 
-export type Article = {
-  id?: number;
-  title: string;
-  source: string;
-  url: string;
-  summary: string | null;
-  published_at: string | null;
-  image?: string | null;
-};
-
-export type SearchResult = {
-  keyword: string;
-  count: number;
-  articles: Article[];
-};
-
-export type HistoryItem = {
-  id: number;
-  keyword: string;
-  searched_at: string;
-  article_count: number;
-};
-
-export type TrendPoint = {
-  keyword: string;
-  count: number;
-};
+const CLIENT_SEARCH_TIMEOUT_MS = 45_000;
+const CLIENT_SEARCH_RETRIES = 0;
 
 type NewsApiArticle = {
   title?: string;
   link?: string;
+  url?: string;
   source?: string;
   publishedAt?: string;
+  published_at?: string;
   image?: string | null;
 };
 
@@ -47,135 +46,154 @@ type NewsApiResponse = {
   query?: string;
   articles?: NewsApiArticle[];
   error?: string;
+  cached?: boolean;
+  warnings?: string[];
+  partial?: boolean;
 };
 
 function mapNewsArticle(item: NewsApiArticle): Article | null {
   const title = item.title?.trim();
-  const link = item.link?.trim();
+  const link = (item.link ?? item.url)?.trim();
   if (!title || !link) return null;
 
-  const image = item.image?.trim() || null;
+  const image =
+    typeof item.image === "string" ? item.image.trim() || null : null;
+
+  const publishedAt =
+    item.publishedAt?.trim() || item.published_at?.trim() || null;
 
   return {
     title,
     source: item.source?.trim() || "Unknown",
     url: link,
     summary: null,
-    published_at: item.publishedAt?.trim() || null,
+    published_at: publishedAt,
     image,
   };
 }
 
-async function backendRequest<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}));
-    const detail =
-      typeof body.detail === "string"
-        ? body.detail
-        : `Request failed (${res.status})`;
-    throw new Error(detail);
-  }
-  return res.json() as Promise<T>;
-}
-
-export async function searchKeyword(keyword: string): Promise<SearchResult> {
+export async function searchKeyword(
+  keyword: string,
+  options?: SearchOptions,
+): Promise<SearchResult> {
   const kw = keyword.trim();
   if (!kw) {
     throw new Error("Keyword is required");
   }
 
+  if (!options?.skipCache) {
+    const cached = getClientSearchCache(kw);
+    if (cached) {
+      console.log("[search] client cache hit", {
+        keyword: kw,
+        count: cached.articles.length,
+      });
+      return { ...cached, fromCache: true };
+    }
+  }
+
   const q = encodeURIComponent(kw);
-  let res: Response;
+
   try {
-    res = await fetch(`/api/news?q=${q}`, { cache: "no-store" });
+    const result = await fetchWithRetry(`/api/news?q=${q}`, {
+      source: "client-news-api",
+      timeoutMs: CLIENT_SEARCH_TIMEOUT_MS,
+      retries: CLIENT_SEARCH_RETRIES,
+      init: {
+        cache: "no-store",
+        signal: options?.signal,
+      },
+    });
+
+    if (!result.response) {
+      const cachedOnTimeout = isTimeoutError(new Error(result.error ?? ""))
+        ? getClientSearchCache(kw)
+        : null;
+      if (cachedOnTimeout) {
+        return { ...cachedOnTimeout, fromCache: true };
+      }
+
+      throw new Error(
+        formatFriendlyError(
+          result.error,
+          "Could not reach the news service. Make sure the dev server is running.",
+        ),
+      );
+    }
+
+    const data = (await result.response.json().catch(() => ({}))) as NewsApiResponse;
+
+    console.log("API response", data);
+
+    if (!result.response.ok) {
+      throw new Error(
+        formatFriendlyError(
+          typeof data.error === "string"
+            ? data.error
+            : `News request failed (${result.response.status})`,
+        ),
+      );
+    }
+
+    const rawArticles = data.articles ?? [];
+    console.log("articles before filter", rawArticles.length);
+
+    const articles = rawArticles
+      .map(mapNewsArticle)
+      .filter((article): article is Article => article !== null);
+
+    console.log("articles after filter", articles.length);
+
+    if (rawArticles.length > 0 && articles.length === 0) {
+      console.warn("[search] all articles dropped by mapNewsArticle", {
+        keyword: kw,
+        sample: rawArticles[0],
+      });
+    }
+
+    const searchResult: SearchResult = {
+      keyword: data.query?.trim() || kw,
+      count: articles.length,
+      articles,
+      fromCache: Boolean(data.cached),
+      partial: Boolean(data.partial),
+      warnings: data.warnings ?? [],
+    };
+
+    if (articles.length > 0) {
+      setClientSearchCache(kw, searchResult);
+    }
+    saveLocalSearch(searchResult.keyword, searchResult.count);
+    return searchResult;
   } catch (error) {
-    const message =
-      error instanceof Error ? error.message : "Network request failed";
+    if (isAbortError(error)) throw error;
+
+    if (isTimeoutError(error)) {
+      const cachedOnTimeout = getClientSearchCache(kw);
+      if (cachedOnTimeout) {
+        return { ...cachedOnTimeout, fromCache: true };
+      }
+    }
+
     throw new Error(
-      message === "Failed to fetch"
-        ? "Could not reach /api/news. Make sure the Next.js dev server is running."
-        : message
+      formatFriendlyError(
+        error instanceof Error ? error.message : "Search failed",
+      ),
     );
   }
-
-  const data = (await res.json().catch(() => ({}))) as NewsApiResponse;
-
-  if (!res.ok) {
-    throw new Error(
-      typeof data.error === "string"
-        ? data.error
-        : `News request failed (${res.status})`
-    );
-  }
-
-  const articles = (data.articles ?? [])
-    .map(mapNewsArticle)
-    .filter((article): article is Article => article !== null);
-
-  const result: SearchResult = {
-    keyword: data.query?.trim() || kw,
-    count: articles.length,
-    articles,
-  };
-
-  saveLocalSearch(result.keyword, result.count);
-  return result;
 }
 
-export async function fetchHistory(): Promise<{ items: HistoryItem[] }> {
-  try {
-    const data = await backendRequest<{ items: HistoryItem[] }>("/history");
-    const remote = data.items ?? [];
-    if (remote.length > 0) {
-      return { items: remote };
-    }
-  } catch {
-    // Backend optional — fall back to browser history.
-  }
+/** Reads search history from browser localStorage — no network request. */
+export function fetchHistory(): { items: HistoryItem[] } {
   return { items: getLocalHistory() };
 }
 
-export async function fetchTrends(): Promise<{ trends: TrendPoint[] }> {
-  try {
-    const data = await backendRequest<{ trends: TrendPoint[] }>("/trends");
-    const remote = data.trends ?? [];
-    if (remote.length > 0) {
-      return { trends: remote };
-    }
-  } catch {
-    // Backend optional — fall back to local aggregates.
-  }
+/** Aggregates trend stats from browser localStorage — no network request. */
+export function fetchTrends(): { trends: TrendPoint[] } {
   return { trends: localTrends() };
 }
 
-export async function fetchHistoryArticles(searchId: number): Promise<Article[]> {
-  const items = await backendRequest<
-    Array<{
-      id?: number;
-      title: string;
-      source: string;
-      url: string;
-      summary: string | null;
-      published_at: string | null;
-      thumbnail_url?: string | null;
-    }>
-  >(`/history/${searchId}/articles`);
-
-  return items.map((item) => {
-    const image = item.thumbnail_url?.trim() || null;
-    return {
-      id: item.id,
-      title: item.title,
-      source: item.source,
-      url: item.url,
-      summary: item.summary,
-      published_at: item.published_at,
-      image,
-    };
-  });
-}
-
+/** All persisted history entries use negative local IDs. */
 export function isLocalHistoryId(id: number): boolean {
   return id < 0;
 }

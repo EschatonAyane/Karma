@@ -1,4 +1,4 @@
-import type { HistoryItem, TrendPoint } from "./api";
+import type { HistoryItem, TrendPoint } from "./types";
 
 const STORAGE_KEY = "newspulse-search-history";
 

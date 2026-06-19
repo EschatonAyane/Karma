@@ -1,17 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatDateTime } from "@/lib/format-datetime";
 import type { Article } from "@/lib/api";
 import { getPlaceholderSrc } from "@/lib/article-placeholder";
-
-function formatTime(iso: string | null) {
-  if (!iso) return "Unknown time";
-  try {
-    return new Date(iso).toLocaleString();
-  } catch {
-    return iso;
-  }
-}
 
 export function NewsCard({
   article,
@@ -41,13 +33,13 @@ export function NewsCard({
   }, [article.url, article.image, fallbackPlaceholder]);
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-slate-200/70 bg-surface-elevated shadow-sm transition hover:shadow-md dark:border-slate-700/70">
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-100 dark:bg-slate-900/50">
+    <article className="card-panel card-panel-hover group flex flex-col overflow-hidden">
+      <div className="relative aspect-[16/9] w-full overflow-hidden bg-surface-muted/30">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imgSrc}
           alt=""
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           loading="lazy"
           onError={() => {
             if (!isPlaceholder) {
@@ -56,16 +48,17 @@ export function NewsCard({
             }
           }}
         />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[rgb(31,47,104)]/45 via-transparent to-[rgb(255,183,213)]/8 opacity-80 transition-opacity duration-300 group-hover:opacity-100" />
       </div>
-      <div className="flex flex-1 flex-col p-5">
-        <h3 className="mb-2 line-clamp-2 text-lg font-semibold">
+      <div className="flex flex-1 flex-col p-6 sm:p-7">
+        <h3 className="mb-3 line-clamp-2 text-lg font-semibold leading-snug tracking-tight text-foreground transition-colors duration-300 group-hover:text-accent">
           {article.title}
         </h3>
-        <p className="mb-1 text-sm text-[rgb(var(--muted))]">
-          {article.source} · {formatTime(article.published_at)}
+        <p className="mb-2 text-sm font-medium text-muted">
+          {article.source} · {formatDateTime(article.published_at)}
         </p>
         {article.summary && (
-          <p className="mb-4 line-clamp-3 flex-1 text-sm text-[rgb(var(--muted))]">
+          <p className="mb-5 line-clamp-3 flex-1 text-sm leading-relaxed text-foreground-secondary">
             {article.summary}
           </p>
         )}
@@ -73,9 +66,12 @@ export function NewsCard({
           href={article.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto text-sm font-medium text-accent hover:underline"
+          className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-accent transition-all duration-300 hover:gap-2.5"
         >
-          Read article →
+          Read article
+          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">
+            →
+          </span>
         </a>
       </div>
     </article>

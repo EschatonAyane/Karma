@@ -140,32 +140,26 @@ export function detectPlaceholderCategory(
   return "news";
 }
 
-function shuffle<T>(items: T[]): T[] {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+function hashString(value: string): number {
+  let hash = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    hash = (hash * 31 + value.charCodeAt(i)) | 0;
   }
-  return copy;
+  return Math.abs(hash);
+}
+
+function pickFromPool(pool: string[], seed: string): string {
+  return pool[hashString(seed) % pool.length];
 }
 
 class CategoryPicker {
-  private queues = new Map<PlaceholderCategory, string[]>();
+  private counters = new Map<PlaceholderCategory, number>();
 
-  pick(category: PlaceholderCategory): string {
-    let queue = this.queues.get(category);
-    if (!queue?.length) {
-      queue = shuffle([...PLACEHOLDER_POOLS[category]]);
-      this.queues.set(category, [...queue]);
-    }
-
-    const picked = queue.pop();
-    if (!picked) {
-      return PLACEHOLDER_POOLS[category][0];
-    }
-
-    this.queues.set(category, queue);
-    return picked;
+  pick(category: PlaceholderCategory, seed: string): string {
+    const pool = PLACEHOLDER_POOLS[category];
+    const counter = this.counters.get(category) ?? 0;
+    this.counters.set(category, counter + 1);
+    return pickFromPool(pool, `${seed}:${category}:${counter}`);
   }
 }
 
@@ -182,7 +176,7 @@ export function assignPlaceholdersForPage(
       article.title,
       article.source
     );
-    assignments.set(article.url, picker.pick(category));
+    assignments.set(article.url, picker.pick(category, article.url));
   }
 
   return assignments;
@@ -195,5 +189,5 @@ export function getPlaceholderSrc(
 ): string {
   const category = detectPlaceholderCategory(keyword, title, source);
   const pool = PLACEHOLDER_POOLS[category];
-  return pool[Math.floor(Math.random() * pool.length)];
+  return pickFromPool(pool, `${title}:${source}:${category}`);
 }
