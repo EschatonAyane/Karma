@@ -2,8 +2,8 @@
 
 import { useRef } from "react";
 import { BottomNav } from "@/components/BottomNav";
+import { HomepageBottomSection } from "@/components/HomepageBottomSection";
 import { HomeSidebar } from "@/components/HomeSidebar";
-import { HistoryPanel } from "@/components/HistoryPanel";
 import { NewsList } from "@/components/NewsList";
 import { NewsSkeleton } from "@/components/LoadingSkeleton";
 import { SearchBar } from "@/components/SearchBar";
@@ -34,6 +34,7 @@ export default function HomePage() {
     handleSearch,
     retrySearch,
     loadHistory,
+    deleteHistory,
   } = useNewsSearch();
   const { headlines, loading: headlinesLoading } = useHeadlines();
 
@@ -53,7 +54,7 @@ export default function HomePage() {
       <main className="page-shell mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10">
         <header className="mb-8 animate-fade-in">
           <h1 className="font-logo text-display-sm text-foreground text-glow sm:text-display-md">
-            NewsPulse
+            Karma
           </h1>
           <p className="mt-2 max-w-lg text-sm font-normal leading-relaxed tracking-body text-foreground-secondary sm:text-base">
             Real-time keyword news from Google News
@@ -88,7 +89,12 @@ export default function HomePage() {
             />
           </div>
           <div ref={trendingRef} className="flex min-h-0 flex-col">
-            <HomeSidebar activeKeyword={keyword} onSelect={handleSearch} />
+            <HomeSidebar
+              headlines={headlines}
+              headlinesLoading={headlinesLoading}
+              activeKeyword={keyword}
+              onSelect={handleSearch}
+            />
           </div>
         </div>
 
@@ -116,14 +122,13 @@ export default function HomePage() {
         </section>
 
         <section ref={historyRef} className="pb-4">
-          <div className="card-panel card-panel-hover max-w-xl p-6 sm:p-7">
-            <h2 className="section-title mb-5">Search history</h2>
-            <HistoryPanel
-              items={history}
-              onSelect={loadHistory}
-              activeId={activeHistoryId}
-            />
-          </div>
+          <HomepageBottomSection
+            history={history}
+            activeHistoryId={activeHistoryId}
+            onHistorySelect={loadHistory}
+            onHistoryDelete={deleteHistory}
+            onMarketSelect={handleSearch}
+          />
         </section>
       </main>
 
@@ -132,7 +137,6 @@ export default function HomePage() {
         onHome={() => scrollTo(resultsRef)}
         onTrending={() => scrollTo(trendingRef)}
         onHistory={() => scrollTo(historyRef)}
-        onSettings={() => scrollTo(historyRef)}
       />
     </>
   );

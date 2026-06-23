@@ -33,8 +33,8 @@ const notoSansSC = Noto_Sans_SC({
 });
 
 export const metadata: Metadata = {
-  title: "NewsPulse — 东京黄昏新闻",
-  description: "在新海诚风格的东京黄昏天际线下，发现实时新闻故事",
+  title: "Karma",
+  description: "Real-time keyword news from Google News",
 };
 
 export default function RootLayout({

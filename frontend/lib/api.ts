@@ -9,6 +9,7 @@ import {
   isTimeoutError,
 } from "./friendly-error";
 import {
+  deleteLocalHistoryItem,
   getLocalHistory,
   localTrends,
   saveLocalSearch,
@@ -186,6 +187,12 @@ export async function searchKeyword(
 /** Reads search history from browser localStorage — no network request. */
 export function fetchHistory(): { items: HistoryItem[] } {
   return { items: getLocalHistory() };
+}
+
+/** Removes one local search history entry by its negative local ID. */
+export function deleteHistoryItem(id: number): boolean {
+  if (!isLocalHistoryId(id)) return false;
+  return deleteLocalHistoryItem(id);
 }
 
 /** Aggregates trend stats from browser localStorage — no network request. */

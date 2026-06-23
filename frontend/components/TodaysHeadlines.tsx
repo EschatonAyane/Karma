@@ -4,24 +4,16 @@ import { useMemo } from "react";
 import type { Headline } from "@/lib/headlines";
 import { formatDateTime } from "@/lib/format-datetime";
 import { getPlaceholderSrc } from "@/lib/article-placeholder";
-
-const HOMEPAGE_HEADLINE_COUNT = 5;
+import {
+  HOMEPAGE_HEADLINE_COUNT,
+  getHomepageHeadlines,
+} from "@/lib/trending-topics";
 
 type Props = {
   headlines: Headline[];
   loading?: boolean;
   onSelect: (keyword: string) => void;
 };
-
-function sortHeadlinesByDate(items: Headline[]): Headline[] {
-  return [...items].sort((a, b) => {
-    const timeA = Date.parse(a.publishedAt || "");
-    const timeB = Date.parse(b.publishedAt || "");
-    const validA = Number.isFinite(timeA) ? timeA : 0;
-    const validB = Number.isFinite(timeB) ? timeB : 0;
-    return validB - validA;
-  });
-}
 
 const headlineCardClass =
   "group relative flex w-full flex-1 min-h-[3rem] items-stretch gap-2.5 rounded-[14px] border border-[rgb(var(--glass-border)/0.06)] bg-[rgb(var(--glass-bg)/0.13)] p-2.5 text-left backdrop-blur-[18px] backdrop-saturate-[165%] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgb(var(--pink-light)/0.25)] hover:shadow-[0_6px_18px_rgb(0_0_0/0.22),0_0_10px_rgb(var(--pink)/0.15)]";
@@ -88,7 +80,7 @@ function HeadlineItem({
 
 export function TodaysHeadlines({ headlines, loading, onSelect }: Props) {
   const visibleHeadlines = useMemo(
-    () => sortHeadlinesByDate(headlines).slice(0, HOMEPAGE_HEADLINE_COUNT),
+    () => getHomepageHeadlines(headlines),
     [headlines],
   );
 
@@ -114,11 +106,11 @@ export function TodaysHeadlines({ headlines, loading, onSelect }: Props) {
               />
             </svg>
           </span>
-          <h2 className="text-base font-bold tracking-heading text-foreground">
+          <h2 className="section-title text-base sm:text-base">
             Today&apos;s Headlines
           </h2>
         </div>
-        <span className="text-xs font-medium text-muted">Tap to search</span>
+        <span className="section-subtitle text-xs">Tap to search</span>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-2">

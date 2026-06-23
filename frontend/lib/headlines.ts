@@ -6,7 +6,7 @@ export type Headline = {
   searchKeyword: string;
 };
 
-const STOP_WORDS = new Set([
+export const HEADLINE_STOP_WORDS = new Set([
   "a",
   "an",
   "the",
@@ -95,7 +95,7 @@ export function headlineToSearchKeyword(title: string): string {
   const words = primary
     .replace(/[^\w\s'-]/g, " ")
     .split(/\s+/)
-    .filter((word) => word.length > 1 && !STOP_WORDS.has(word.toLowerCase()));
+    .filter((word) => word.length > 1 && !HEADLINE_STOP_WORDS.has(word.toLowerCase()));
 
   if (words.length === 0) {
     return primary.slice(0, 48).trim();

@@ -1,21 +1,50 @@
 "use client";
 
-import { TRENDING_TOPICS } from "@/lib/trending-topics";
-
-const VISIBLE_TOPIC_COUNT = 5;
-
-function heatPercentForRank(rank: number): number {
-  return Math.max(100 - (rank - 1) * 10, 0);
-}
+import { useMemo } from "react";
+import type { Headline } from "@/lib/headlines";
+import {
+  TRENDING_TOPIC_COUNT,
+  extractTrendingTopicsFromHeadlines,
+  heatPercentForTopicCount,
+} from "@/lib/trending-topics";
 
 type Props = {
+  headlines: Headline[];
+  loading?: boolean;
   activeKeyword?: string | null;
   onSelect: (keyword: string) => void;
 };
 
-export function TrendingTopics({ activeKeyword, onSelect }: Props) {
+function TrendingTopicSkeleton({ rank }: { rank: number }) {
+  return (
+    <li>
+      <div className="trending-list-item animate-pulse" aria-hidden>
+        <span className="trending-list-rank">{rank}</span>
+        <span className="trending-list-body">
+          <span className="trending-list-label h-4 w-24 rounded-md bg-accent-muted/30" />
+          <span className="trending-heat-track">
+            <span className="trending-heat-fill w-1/2 bg-accent-muted/25" />
+          </span>
+        </span>
+      </div>
+    </li>
+  );
+}
+
+export function TrendingTopics({
+  headlines,
+  loading,
+  activeKeyword,
+  onSelect,
+}: Props) {
   const active = activeKeyword?.trim().toLowerCase() ?? "";
-  const topics = TRENDING_TOPICS.slice(0, VISIBLE_TOPIC_COUNT);
+
+  const topics = useMemo(
+    () => extractTrendingTopicsFromHeadlines(headlines, TRENDING_TOPIC_COUNT),
+    [headlines],
+  );
+
+  const maxCount = topics[0]?.count ?? 0;
 
   return (
     <section className="trending-sidebar-section" aria-label="Trending topics">
@@ -35,40 +64,43 @@ export function TrendingTopics({ activeKeyword, onSelect }: Props) {
             />
           </svg>
         </span>
-        <h2 className="text-base text-foreground">
+        <h2 className="section-title text-base sm:text-base text-foreground">
           Trending Topics
         </h2>
       </div>
 
       <ol className="trending-sidebar-list">
-        {topics.map((topic, index) => {
-          const isActive = active === topic.toLowerCase();
-          const heat = heatPercentForRank(index + 1);
-          return (
-            <li key={topic}>
-              <button
-                type="button"
-                onClick={() => onSelect(topic)}
-                className={`trending-list-item ${isActive ? "trending-list-item-active" : ""}`}
-                aria-pressed={isActive}
-              >
-                <span className="trending-list-rank">{index + 1}</span>
-                <span className="trending-list-body">
-                  <span className="trending-list-label">{topic}</span>
-                  <span
-                    className="trending-heat-track"
-                    aria-hidden
-                  >
-                    <span
-                      className="trending-heat-fill"
-                      style={{ width: `${heat}%` }}
-                    />
+        {loading &&
+          Array.from({ length: TRENDING_TOPIC_COUNT }).map((_, index) => (
+            <TrendingTopicSkeleton key={index} rank={index + 1} />
+          ))}
+
+        {!loading &&
+          topics.map((topic, index) => {
+            const isActive = active === topic.keyword.toLowerCase();
+            const heat = heatPercentForTopicCount(topic.count, maxCount);
+            return (
+              <li key={topic.keyword.toLowerCase()}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(topic.keyword)}
+                  className={`trending-list-item ${isActive ? "trending-list-item-active" : ""}`}
+                  aria-pressed={isActive}
+                >
+                  <span className="trending-list-rank">{index + 1}</span>
+                  <span className="trending-list-body">
+                    <span className="trending-list-label">{topic.keyword}</span>
+                    <span className="trending-heat-track" aria-hidden>
+                      <span
+                        className="trending-heat-fill"
+                        style={{ width: `${heat}%` }}
+                      />
+                    </span>
                   </span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
+                </button>
+              </li>
+            );
+          })}
       </ol>
     </section>
   );

@@ -7,7 +7,6 @@ type Props = {
   onHome?: () => void;
   onTrending?: () => void;
   onHistory?: () => void;
-  onSettings?: () => void;
 };
 
 export function BottomNav({
@@ -15,7 +14,6 @@ export function BottomNav({
   onHome,
   onTrending,
   onHistory,
-  onSettings,
 }: Props) {
   return (
     <nav className="bottom-nav" aria-label="Site navigation">
@@ -36,7 +34,7 @@ export function BottomNav({
             </svg>
           </span>
           <span className="font-logo text-sm font-bold tracking-logo text-foreground">
-            NewsPulse
+            Karma
           </span>
         </div>
 
@@ -49,9 +47,6 @@ export function BottomNav({
           </button>
           <button type="button" onClick={onHistory} className="bottom-nav-link">
             Saved
-          </button>
-          <button type="button" onClick={onSettings} className="bottom-nav-link">
-            Settings
           </button>
         </div>
 

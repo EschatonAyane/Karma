@@ -5,6 +5,7 @@ import {
   type Article,
   type HistoryItem,
   type TrendPoint,
+  deleteHistoryItem,
   fetchHistory,
   fetchTrends,
   searchKeyword,
@@ -194,6 +195,19 @@ export function useNewsSearch() {
     }
   }, []);
 
+  const deleteHistory = useCallback(
+    (id: number) => {
+      if (!deleteHistoryItem(id)) return;
+
+      if (activeHistoryId === id) {
+        setActiveHistoryId(undefined);
+      }
+
+      refreshMeta();
+    },
+    [activeHistoryId, refreshMeta],
+  );
+
   return {
     articles,
     keyword,
@@ -208,5 +222,6 @@ export function useNewsSearch() {
     handleSearch,
     retrySearch,
     loadHistory,
+    deleteHistory,
   };
 }

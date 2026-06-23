@@ -59,6 +59,18 @@ export function getLocalHistory(): HistoryItem[] {
   }));
 }
 
+export function deleteLocalHistoryItem(id: number): boolean {
+  if (id >= 0) return false;
+
+  const items = readStorage();
+  const index = Math.abs(id) - 1;
+  if (index < 0 || index >= items.length) return false;
+
+  items.splice(index, 1);
+  writeStorage(items);
+  return true;
+}
+
 export function localTrends(): TrendPoint[] {
   const counts = new Map<string, number>();
   for (const item of readStorage()) {
